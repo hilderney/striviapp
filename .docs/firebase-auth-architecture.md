@@ -1,4 +1,17 @@
+---
+id: striviapp.firebase-auth-architecture
+title: "Firebase Auth — arquitetura e operação"
+summary: "Este guia complementa a especificação da migração."
+kind: reference
+tags: [striviapp, firebase, auth, architecture]
+status: stable
+updated: 2026-09-20
+parent: striviapp
+---
+
 # Firebase Auth — arquitetura e operação
+
+## Contexto
 
 Este guia complementa a [especificação da migração](specs/06-firebase-auth-migration.spec.md).
 
@@ -163,4 +176,3 @@ Alertas:
 - [ ] Logs sem tokens/credenciais.
 - [ ] Migração piloto e rollback testados.
 - [ ] `admin/admin123` e bypasses removidos.
-

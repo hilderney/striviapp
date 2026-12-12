@@ -181,3 +181,7 @@ Este repositório usa o Compozy CLI estável para orquestrar a implementação d
 npm install -g @compozy/cli
 compozy setup -a cursor -y
 ```
+
+## Documentação do projeto
+
+Os documentos ficam em `.docs/` e são lidos por níveis com o `zk`. Comece pelo [mapa](.docs/INDEX.md) ou rode `python3 zk find --q "termo"`. Depois de editar, rode `python3 zk build && python3 zk validate`.

@@ -1,4 +1,17 @@
+---
+id: striviapp.github-update-operations
+title: "GitHub Releases — publicação e operação de atualizações"
+summary: "Este guia complementa a especificação do atualizador."
+kind: reference
+tags: [striviapp, github, update, operations]
+status: stable
+updated: 2026-09-20
+parent: striviapp
+---
+
 # GitHub Releases — publicação e operação de atualizações
+
+## Contexto
 
 Este guia complementa a [especificação do atualizador](specs/07-github-auto-update.spec.md).
 
@@ -194,4 +207,3 @@ oferecer recuperação assistida.
 - [ ] SHA inválido e fallback completo testados.
 - [ ] Tokens de publicação existem somente no CI.
 - [ ] Piloto N → N+1 concluído.
-

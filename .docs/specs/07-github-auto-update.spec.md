@@ -1,4 +1,17 @@
+---
+id: striviapp.07-github-auto-update.spec
+title: "Especificação — Atualização automática por GitHub Releases"
+summary: "Status: planejado Produto: win/ (Electron/Windows) Dependências propostas: electron-updater, electron-log, electron-builder, GitHub"
+kind: reference
+tags: [striviapp, github, auto, update, spec]
+status: stable
+updated: 2026-09-20
+parent: striviapp
+---
+
 # Especificação — Atualização automática por GitHub Releases
+
+## Contexto
 
 Status: planejado  
 Produto: `win/` (Electron/Windows)  
@@ -330,4 +343,3 @@ Na inicialização seguinte:
 - [ ] Release adulterada/inconsistente é recusada.
 - [ ] Processamento em andamento impede reinício acidental.
 - [ ] Fluxo foi validado entre duas versões reais assinadas antes de produção.
-
