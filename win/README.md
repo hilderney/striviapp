@@ -42,8 +42,8 @@ No modo desktop nada fica na pasta do projeto:
 
 `APP_SECRET_KEY` e `JWT_SECRET` são gerados na primeira execução e guardados
 cifrados via DPAPI (`safeStorage`), então sessões e tokens sobrevivem a reinícios
-sem `.env`. O login inicial é `admin` / `admin123` (minúsculas; o lookup de
-username é case-sensitive) — troque pelo botão **Trocar senha** no cabeçalho, que
+sem `.env`. O login inicial usa o usuário `admin` (minúsculas; o lookup de
+username é case-sensitive) e a senha de `BOOTSTRAP_ADMIN_PASSWORD`; sem essa variável o código ainda usa um valor de desenvolvimento (pendência de segurança). Troque a senha pelo botão **Trocar senha** no cabeçalho, que
 usa `POST /api/v1/auth/password`, exige a senha atual e desconecta as outras sessões.
 
 O servidor de licenças fica em [`license-server/`](license-server/) e **não** é empacotado no instalador.

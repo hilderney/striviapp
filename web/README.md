@@ -219,7 +219,7 @@ Copie `.env.example` para `.env`. Todas s├úo opcionais em desenvolvimento (ch
 | `APP_SECRET_KEY` | gerada (ef├¬mera) | Chave AES-256 (hex 64 chars) para tokens e segredos TOTP |
 | `JWT_SECRET` | gerada (ef├¬mera) | Chave de assinatura dos JWTs |
 | `BOOTSTRAP_ADMIN_USER` | `admin` | Usu├írio ADM criado no primeiro boot |
-| `BOOTSTRAP_ADMIN_PASSWORD` | `admin123` | **Troque imediatamente** |
+| `BOOTSTRAP_ADMIN_PASSWORD` | valor de desenvolvimento no código (pendência) | **Defina sempre e troque no primeiro acesso** |
 | `JWT_ACCESS_TTL_SECONDS` | `900` | Validade do access token (15 min) |
 | `JWT_REFRESH_TTL_SECONDS` | `604800` | Validade do refresh token (7 dias) |
 | `ELEVATION_TTL_SECONDS` | `900` | Validade da eleva├º├úo TOTP (15 min) |

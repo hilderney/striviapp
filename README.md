@@ -34,7 +34,7 @@ Sobe os dois produtos ao mesmo tempo, com reload automático e logs prefixados:
 | `[web]` | Servidor em `http://127.0.0.1:4000` (`nodemon`) | Navegador |
 | `[win]` | Janela Electron (`electronmon`, ABI Electron) | App desktop |
 
-Login inicial do desktop: `admin` / `admin123` (minúsculas).
+Login inicial do desktop: usuário `admin` (minúsculas) e a senha de `BOOTSTRAP_ADMIN_PASSWORD` (veja `web/README.md`). Troque-a no primeiro acesso. Pendência de segurança: sem essa variável o código ainda cai num valor de desenvolvimento; a remoção está proposta no cockpit.
 
 Para rodar só um lado:
 
