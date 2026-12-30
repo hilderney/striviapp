@@ -1,11 +1,12 @@
 'use strict';
 
 const path = require('path');
-const { app, BrowserWindow, shell, dialog, safeStorage } = require('electron');
+const { app, BrowserWindow, shell, dialog, clipboard, safeStorage } = require('electron');
 
 const { loadEnv } = require('../src/loadEnv');
 const { resolveDesktopPaths } = require('./desktopConfig');
 const { createDesktopSecretStore } = require('./desktopSecretStore');
+const { showInitialAdminPassword } = require('./initialAdminDialog');
 
 loadEnv();
 
@@ -95,6 +96,7 @@ async function startBackend() {
     phase1Api,
     appSecretKey: secrets.appSecretKey,
     jwtSecret: secrets.jwtSecret,
+    onInitialAdminPassword: (admin) => showInitialAdminPassword({ dialog, clipboard, ...admin }),
   });
 
   await instance.start();

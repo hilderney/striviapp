@@ -13,8 +13,16 @@ const { LlmSummarizerBuilder } = require('../pipeline/LlmSummarizerBuilder');
  * @param {object} options.phase1Api
  * @param {string} [options.appSecretKey]
  * @param {string} [options.jwtSecret]
+ * @param {(admin: {username: string, password: string}) => unknown} [options.onInitialAdminPassword]
+ *   recebe a senha gerada para o ADM inicial; sem ele, ela sai no console
  */
-function createDesktopApp({ paths, phase1Api, appSecretKey, jwtSecret } = {}) {
+function createDesktopApp({
+  paths,
+  phase1Api,
+  appSecretKey,
+  jwtSecret,
+  onInitialAdminPassword,
+} = {}) {
   if (!paths) {
     throw new Error('paths is required');
   }
@@ -47,6 +55,7 @@ function createDesktopApp({ paths, phase1Api, appSecretKey, jwtSecret } = {}) {
     .withInput(paths.inputDir)
     .withPersistence('sqlite', { dbPath: paths.dbPath })
     .withTokenEncryption({ keyEnv: 'APP_SECRET_KEY' })
+    .withAuth(onInitialAdminPassword ? { onInitialAdminPassword } : {})
     .registerLlmProviders(['ollama', 'openrouter'])
     .serve({
       // Porta 0 = efêmera escolhida pelo SO; evita conflito com o produto web.

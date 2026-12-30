@@ -8,6 +8,14 @@ const { createLlmModelService } = require('../modules/llmModelService');
 const { createLlmProcessService } = require('../modules/llmProcessService');
 const { createAuthService } = require('../modules/authService');
 
+// Console, nunca o logger: os arquivos de log persistem e são lidos pela tela de logs.
+function printInitialAdminPassword({ username, password }) {
+  console.warn(
+    `[striviapp] Usuário ADM inicial criado. Usuário: ${username}  Senha: ${password}\n` +
+      '[striviapp] Guarde a senha agora: ela não será mostrada de novo.',
+  );
+}
+
 class LlmSummarizerBuilder {
   constructor() {
     this._phase1Api = null;
@@ -30,7 +38,8 @@ class LlmSummarizerBuilder {
       refreshTtlSeconds: Number(process.env.JWT_REFRESH_TTL_SECONDS || 7 * 24 * 60 * 60),
       elevationTtlSeconds: Number(process.env.ELEVATION_TTL_SECONDS || 900),
       bootstrapAdminUser: process.env.BOOTSTRAP_ADMIN_USER || 'admin',
-      bootstrapAdminPassword: process.env.BOOTSTRAP_ADMIN_PASSWORD || 'admin123',
+      bootstrapAdminPassword: process.env.BOOTSTRAP_ADMIN_PASSWORD || null,
+      onInitialAdminPassword: printInitialAdminPassword,
     };
   }
 
@@ -193,16 +202,22 @@ class LlmSummarizerApp {
         elevationTtlSeconds: config.auth.elevationTtlSeconds,
       });
 
+      const generatedPassword = config.auth.bootstrapAdminPassword
+        ? null
+        : crypto.randomBytes(18).toString('base64url');
       const seeded = await this.authService.seedAdminIfEmpty({
         username: config.auth.bootstrapAdminUser,
-        password: config.auth.bootstrapAdminPassword,
+        password: generatedPassword ?? config.auth.bootstrapAdminPassword,
       });
-      if (seeded && !process.env.BOOTSTRAP_ADMIN_PASSWORD) {
-        const warning =
-          `Usuário ADM inicial "${seeded.username}" criado com a senha padrão. ` +
-          'Defina BOOTSTRAP_ADMIN_PASSWORD no .env e troque a senha imediatamente.';
-        this.logger.warn(warning);
-        console.warn(`[striviapp] ${warning}`);
+      if (seeded && generatedPassword) {
+        this.logger.warn(
+          `Usuário ADM inicial "${seeded.username}" criado com senha aleatória, mostrada uma única vez fora do log.`,
+        );
+        // Antes de abrir o servidor: uma falha posterior no boot não perde a senha.
+        await config.auth.onInitialAdminPassword({
+          username: seeded.username,
+          password: generatedPassword,
+        });
       }
 
       // TEMP (versão de testes): usuários fixos para QA. Remover antes do release.

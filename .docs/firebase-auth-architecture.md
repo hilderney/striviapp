@@ -175,4 +175,4 @@ Alertas:
 - [ ] Rate limit e proteção contra abuso habilitados.
 - [ ] Logs sem tokens/credenciais.
 - [ ] Migração piloto e rollback testados.
-- [ ] `admin/admin123` e bypasses removidos.
+- [ ] Usuários ADM com senha fixa e bypasses removidos.

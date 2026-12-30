@@ -12,7 +12,7 @@ const { resolveDesktopPaths } = require('../desktop/desktopConfig');
 const { createDesktopApp } = require('../src/desktop/createDesktopApp');
 const phase1Api = require('../src/api');
 
-const CURRENT_PASSWORD = 'admin123';
+const CURRENT_PASSWORD = 'senhaAtual123';
 const NEW_PASSWORD = 'senhaNova456';
 
 async function createService() {
@@ -150,8 +150,11 @@ describe('POST /api/v1/auth/password', () => {
   let tmpDir;
   let app;
   let accessToken;
+  let previousBootstrapPassword;
 
   beforeAll(async () => {
+    previousBootstrapPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD;
+    process.env.BOOTSTRAP_ADMIN_PASSWORD = CURRENT_PASSWORD;
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'change-pass-'));
     const paths = resolveDesktopPaths({
       userData: path.join(tmpDir, 'userData'),
@@ -180,6 +183,11 @@ describe('POST /api/v1/auth/password', () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
     delete process.env.DISABLE_TOTP;
     delete process.env.APP_MODE;
+    if (previousBootstrapPassword === undefined) {
+      delete process.env.BOOTSTRAP_ADMIN_PASSWORD;
+    } else {
+      process.env.BOOTSTRAP_ADMIN_PASSWORD = previousBootstrapPassword;
+    }
   });
 
   async function postJson(routePath, body, token = null) {

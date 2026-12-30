@@ -2705,6 +2705,42 @@
       ],
       "status": "implemented",
       "file": "tests/authApi.test.js"
+    },
+    {
+      "id": "F8-137",
+      "required": [
+        "web",
+        "win"
+      ],
+      "status": "implemented",
+      "file": "tests/LlmSummarizerBuilder.test.js"
+    },
+    {
+      "id": "F8-138",
+      "required": [
+        "web",
+        "win"
+      ],
+      "status": "implemented",
+      "file": "tests/LlmSummarizerBuilder.test.js"
+    },
+    {
+      "id": "F8-139",
+      "required": [
+        "web",
+        "win"
+      ],
+      "status": "implemented",
+      "file": "tests/LlmSummarizerBuilder.test.js"
+    },
+    {
+      "id": "F8-140",
+      "required": [
+        "web",
+        "win"
+      ],
+      "status": "implemented",
+      "file": "tests/LlmSummarizerBuilder.test.js"
     }
   ],
   "files": [
@@ -2717,6 +2753,12 @@
     },
     {
       "path": "tests/changePassword.test.js",
+      "required": [
+        "win"
+      ]
+    },
+    {
+      "path": "tests/initialAdminDialog.test.js",
       "required": [
         "win"
       ]

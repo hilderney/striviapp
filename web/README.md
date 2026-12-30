@@ -38,7 +38,7 @@ npm install
 ```bash
 # 1. Configure as vari├íveis de ambiente
 cp .env.example .env
-# Edite .env: defina APP_SECRET_KEY, JWT_SECRET e BOOTSTRAP_ADMIN_PASSWORD
+# Edite .env: defina APP_SECRET_KEY, JWT_SECRET e, se quiser escolher a senha do ADM, BOOTSTRAP_ADMIN_PASSWORD
 
 # 2. Suba o servidor
 npm run start:web
@@ -46,7 +46,7 @@ npm run start:web
 
 Acesse `http://127.0.0.1:4000` ÔÇö a aplica├º├úo abre na tela de **login**.
 
-No **primeiro boot** sem usu├írios cadastrados, um ADM seed ├® criado automaticamente com as credenciais `BOOTSTRAP_ADMIN_USER` / `BOOTSTRAP_ADMIN_PASSWORD` do `.env`. Ap├│s login, o sistema guia o cadastro do authenticator TOTP (Google Authenticator, Authy, etc.).
+No **primeiro boot** sem usu├írios cadastrados, um ADM seed ├® criado automaticamente com as credenciais `BOOTSTRAP_ADMIN_USER` / `BOOTSTRAP_ADMIN_PASSWORD` do `.env`. Sem a senha no `.env`, o servidor gera uma aleatória e a mostra uma única vez no console: guarde-a. Rodando como serviço, defina a variável, porque o console pode ir para o log do sistema. Bancos que já têm usuários não mudam. Ap├│s login, o sistema guia o cadastro do authenticator TOTP (Google Authenticator, Authy, etc.).
 
 ### CLI (Fase 1 ÔÇö s├│ PDFs)
 
@@ -219,7 +219,7 @@ Copie `.env.example` para `.env`. Todas s├úo opcionais em desenvolvimento (ch
 | `APP_SECRET_KEY` | gerada (ef├¬mera) | Chave AES-256 (hex 64 chars) para tokens e segredos TOTP |
 | `JWT_SECRET` | gerada (ef├¬mera) | Chave de assinatura dos JWTs |
 | `BOOTSTRAP_ADMIN_USER` | `admin` | Usu├írio ADM criado no primeiro boot |
-| `BOOTSTRAP_ADMIN_PASSWORD` | valor de desenvolvimento no código (pendência) | **Defina sempre e troque no primeiro acesso** |
+| `BOOTSTRAP_ADMIN_PASSWORD` | gerada (aleatória) | Senha do ADM criado no primeiro boot; sem ela, a senha gerada aparece uma única vez no console |
 | `JWT_ACCESS_TTL_SECONDS` | `900` | Validade do access token (15 min) |
 | `JWT_REFRESH_TTL_SECONDS` | `604800` | Validade do refresh token (7 dias) |
 | `ELEVATION_TTL_SECONDS` | `900` | Validade da eleva├º├úo TOTP (15 min) |

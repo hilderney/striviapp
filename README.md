@@ -34,7 +34,7 @@ Sobe os dois produtos ao mesmo tempo, com reload automático e logs prefixados:
 | `[web]` | Servidor em `http://127.0.0.1:4000` (`nodemon`) | Navegador |
 | `[win]` | Janela Electron (`electronmon`, ABI Electron) | App desktop |
 
-Login inicial do desktop: usuário `admin` (minúsculas) e a senha de `BOOTSTRAP_ADMIN_PASSWORD` (veja `web/README.md`). Troque-a no primeiro acesso. Pendência de segurança: sem essa variável o código ainda cai num valor de desenvolvimento; a remoção está proposta no cockpit.
+Login inicial do desktop: usuário `admin` (minúsculas). No primeiro boot, sem `BOOTSTRAP_ADMIN_PASSWORD`, o app gera uma senha aleatória e a mostra uma única vez: em uma janela no desktop e no console no web. Guarde-a. Com a variável definida, vale o valor dela. No desktop, troque a senha no primeiro acesso. Bancos que já têm usuários não mudam.
 
 Para rodar só um lado:
 
