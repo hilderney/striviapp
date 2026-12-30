@@ -43,7 +43,7 @@ No modo desktop nada fica na pasta do projeto:
 `APP_SECRET_KEY` e `JWT_SECRET` são gerados na primeira execução e guardados
 cifrados via DPAPI (`safeStorage`), então sessões e tokens sobrevivem a reinícios
 sem `.env`. O login inicial usa o usuário `admin` (minúsculas; o lookup de
-username é case-sensitive). Sem `BOOTSTRAP_ADMIN_PASSWORD`, o primeiro boot gera uma senha aleatória e a mostra uma única vez, em uma janela que a copia ao fechar; com a variável, vale o valor dela. Bancos que já têm usuários não mudam. Troque a senha pelo botão **Trocar senha** no cabeçalho, que
+username é case-sensitive). Sem `BOOTSTRAP_ADMIN_PASSWORD`, o primeiro boot gera uma senha aleatória e a mostra uma única vez, em uma janela que a copia ao fechar; com a variável, vale o valor dela. No boot, contas ADM de QA que ainda usam a senha fixa antiga são desativadas, e um ADM que ainda aceita a senha bootstrap antiga recebe uma senha nova pelo mesmo mecanismo de uma única vez. Contas com o mesmo nome e outra senha não mudam. Se `BOOTSTRAP_ADMIN_PASSWORD` ainda tiver a senha antiga, o app a ignora e gera uma nova. Troque a senha pelo botão **Trocar senha** no cabeçalho, que
 usa `POST /api/v1/auth/password`, exige a senha atual e desconecta as outras sessões.
 
 O servidor de licenças fica em [`license-server/`](license-server/) e **não** é empacotado no instalador.

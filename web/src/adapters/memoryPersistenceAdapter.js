@@ -339,6 +339,18 @@ class InMemoryPersistenceAdapter extends PersistenceAdapter {
     existing.revoked_at = nowIso();
     return true;
   }
+
+  async revokeRefreshTokensForUser(userId) {
+    this._ensureInit();
+    let revoked = 0;
+    for (const token of this.refreshTokens.values()) {
+      if (token.user_id === userId && !token.revoked_at) {
+        token.revoked_at = nowIso();
+        revoked += 1;
+      }
+    }
+    return revoked;
+  }
 }
 
 module.exports = {

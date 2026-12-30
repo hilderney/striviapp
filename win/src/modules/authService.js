@@ -9,6 +9,12 @@ const {
   verifyTotpCode,
 } = require('./totpService');
 const { assertDemoActive } = require('./demoExpiry');
+const {
+  RETIRED_BOOTSTRAP_PASSWORD,
+  RETIRED_QA_PASSWORDS,
+} = require('./retiredCredentials');
+
+const UNUSABLE_PASSWORD_HASH = 'retired:unusable';
 
 const ACCESS_TTL_SECONDS_DEFAULT = 15 * 60;
 const REFRESH_TTL_SECONDS_DEFAULT = 7 * 24 * 60 * 60;
@@ -162,12 +168,41 @@ function createAuthService(options = {}) {
       return this.createUser({ username, password, role: 'ADM' });
     },
 
-    // Cria o usuário se o username ainda não existir (idempotente para bootstrap).
-    async ensureUserIfMissing({ username, password, role }) {
-      if (await persistence.getUserByUsername(username)) {
-        return null;
+    // Desativa contas de QA que ainda aceitam a senha fixa antiga. A conta fica
+    // no banco, sem senha utilizável e sem sessões.
+    async retireLegacyQaAccounts() {
+      const retired = [];
+      for (const [username, oldPassword] of Object.entries(RETIRED_QA_PASSWORDS)) {
+        const user = await persistence.getUserByUsername(username);
+        if (user?.role !== 'ADM' || !verifyPassword(oldPassword, user.password_hash)) {
+          continue;
+        }
+        await persistence.revokeRefreshTokensForUser(user.id);
+        await persistence.updateUser(user.id, { passwordHash: UNUSABLE_PASSWORD_HASH });
+        retired.push(user.username);
       }
-      return this.createUser({ username, password, role });
+      return retired;
+    },
+
+    // Troca a senha de todo ADM que ainda aceita a senha inicial fixa antiga.
+    async rotateRetiredBootstrapAdmins({ replacementPassword, onInitialAdminPassword }) {
+      const rotated = [];
+      for (const user of await persistence.listUsers()) {
+        if (user.role !== 'ADM' || !verifyPassword(RETIRED_BOOTSTRAP_PASSWORD, user.password_hash)) {
+          continue;
+        }
+        const generatedPassword = replacementPassword
+          ? null
+          : crypto.randomBytes(18).toString('base64url');
+        const passwordHash = hashPassword(generatedPassword ?? replacementPassword);
+        await persistence.revokeRefreshTokensForUser(user.id);
+        await persistence.updateUser(user.id, { passwordHash });
+        if (generatedPassword) {
+          await onInitialAdminPassword({ username: user.username, password: generatedPassword });
+        }
+        rotated.push(user.username);
+      }
+      return rotated;
     },
 
     async createUser({

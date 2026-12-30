@@ -46,7 +46,7 @@ npm run start:web
 
 Acesse `http://127.0.0.1:4000` ÔÇö a aplica├º├úo abre na tela de **login**.
 
-No **primeiro boot** sem usu├írios cadastrados, um ADM seed ├® criado automaticamente com as credenciais `BOOTSTRAP_ADMIN_USER` / `BOOTSTRAP_ADMIN_PASSWORD` do `.env`. Sem a senha no `.env`, o servidor gera uma aleatória e a mostra uma única vez no console: guarde-a. Rodando como serviço, defina a variável, porque o console pode ir para o log do sistema. Bancos que já têm usuários não mudam. Ap├│s login, o sistema guia o cadastro do authenticator TOTP (Google Authenticator, Authy, etc.).
+No **primeiro boot** sem usu├írios cadastrados, um ADM seed ├® criado automaticamente com as credenciais `BOOTSTRAP_ADMIN_USER` / `BOOTSTRAP_ADMIN_PASSWORD` do `.env`. Sem a senha no `.env`, o servidor gera uma aleatória e a mostra uma única vez no console: guarde-a. Rodando como serviço, defina a variável, porque o console pode ir para o log do sistema. No boot, contas ADM de QA que ainda usam a senha fixa antiga são desativadas, e um ADM que ainda aceita a senha bootstrap antiga recebe uma senha nova pelo mesmo mecanismo de uma única vez, ou o valor de `BOOTSTRAP_ADMIN_PASSWORD` se ele não for a senha aposentada. Contas com o mesmo nome e outra senha não mudam. Se `BOOTSTRAP_ADMIN_PASSWORD` ainda tiver a senha antiga, o app a ignora e gera uma nova. Ap├│s login, o sistema guia o cadastro do authenticator TOTP (Google Authenticator, Authy, etc.).
 
 ### CLI (Fase 1 ÔÇö s├│ PDFs)
 
@@ -219,7 +219,7 @@ Copie `.env.example` para `.env`. Todas s├úo opcionais em desenvolvimento (ch
 | `APP_SECRET_KEY` | gerada (ef├¬mera) | Chave AES-256 (hex 64 chars) para tokens e segredos TOTP |
 | `JWT_SECRET` | gerada (ef├¬mera) | Chave de assinatura dos JWTs |
 | `BOOTSTRAP_ADMIN_USER` | `admin` | Usu├írio ADM criado no primeiro boot |
-| `BOOTSTRAP_ADMIN_PASSWORD` | gerada (aleatória) | Senha do ADM criado no primeiro boot; sem ela, a senha gerada aparece uma única vez no console |
+| `BOOTSTRAP_ADMIN_PASSWORD` | gerada (aleatória) | Senha do ADM criado no primeiro boot; sem ela, a senha gerada aparece uma única vez no console. Também substitui a senha bootstrap antiga se a conta ainda a aceitar |
 | `JWT_ACCESS_TTL_SECONDS` | `900` | Validade do access token (15 min) |
 | `JWT_REFRESH_TTL_SECONDS` | `604800` | Validade do refresh token (7 dias) |
 | `ELEVATION_TTL_SECONDS` | `900` | Validade da eleva├º├úo TOTP (15 min) |

@@ -34,7 +34,7 @@ Sobe os dois produtos ao mesmo tempo, com reload automático e logs prefixados:
 | `[web]` | Servidor em `http://127.0.0.1:4000` (`nodemon`) | Navegador |
 | `[win]` | Janela Electron (`electronmon`, ABI Electron) | App desktop |
 
-Login inicial do desktop: usuário `admin` (minúsculas). No primeiro boot, sem `BOOTSTRAP_ADMIN_PASSWORD`, o app gera uma senha aleatória e a mostra uma única vez: em uma janela no desktop e no console no web. Guarde-a. Com a variável definida, vale o valor dela. No desktop, troque a senha no primeiro acesso. Bancos que já têm usuários não mudam.
+Login inicial do desktop: usuário `admin` (minúsculas). No primeiro boot, sem `BOOTSTRAP_ADMIN_PASSWORD`, o app gera uma senha aleatória e a mostra uma única vez: em uma janela no desktop e no console no web. Guarde-a. Com a variável definida, vale o valor dela. No desktop, troque a senha no primeiro acesso. No boot, contas ADM de QA que ainda usam a senha fixa antiga são desativadas, e um ADM que ainda aceita a senha bootstrap antiga recebe uma senha nova pelo mesmo mecanismo de uma única vez. Contas com o mesmo nome e outra senha não mudam. Se `BOOTSTRAP_ADMIN_PASSWORD` ainda tiver a senha antiga, o app a ignora e gera uma nova.
 
 Para rodar só um lado:
 

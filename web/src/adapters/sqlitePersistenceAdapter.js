@@ -619,6 +619,16 @@ class SqlitePersistenceAdapter extends PersistenceAdapter {
       .run(nowIso(), tokenHash);
     return result.changes > 0;
   }
+
+  async revokeRefreshTokensForUser(userId) {
+    this._ensureDb();
+    const result = this.db
+      .prepare(
+        'UPDATE refresh_tokens SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL',
+      )
+      .run(nowIso(), userId);
+    return result.changes;
+  }
 }
 
 module.exports = {

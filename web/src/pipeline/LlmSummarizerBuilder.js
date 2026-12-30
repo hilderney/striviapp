@@ -7,6 +7,7 @@ const { createCryptoAdapter } = require('../adapters/cryptoAdapter');
 const { createLlmModelService } = require('../modules/llmModelService');
 const { createLlmProcessService } = require('../modules/llmProcessService');
 const { createAuthService } = require('../modules/authService');
+const { RETIRED_BOOTSTRAP_PASSWORD } = require('../modules/retiredCredentials');
 
 // Console, nunca o logger: os arquivos de log persistem e são lidos pela tela de logs.
 function printInitialAdminPassword({ username, password }) {
@@ -202,12 +203,17 @@ class LlmSummarizerApp {
         elevationTtlSeconds: config.auth.elevationTtlSeconds,
       });
 
-      const generatedPassword = config.auth.bootstrapAdminPassword
+      // Um .env antigo pode trazer a senha aposentada: ela não volta a valer.
+      const configuredPassword =
+        config.auth.bootstrapAdminPassword === RETIRED_BOOTSTRAP_PASSWORD
+          ? null
+          : config.auth.bootstrapAdminPassword;
+      const generatedPassword = configuredPassword
         ? null
         : crypto.randomBytes(18).toString('base64url');
       const seeded = await this.authService.seedAdminIfEmpty({
         username: config.auth.bootstrapAdminUser,
-        password: generatedPassword ?? config.auth.bootstrapAdminPassword,
+        password: generatedPassword ?? configuredPassword,
       });
       if (seeded && generatedPassword) {
         this.logger.warn(
@@ -220,16 +226,22 @@ class LlmSummarizerApp {
         });
       }
 
-      // TEMP (versão de testes): usuários fixos para QA. Remover antes do release.
-      const testUsers = [
-        { username: 'Heron', password: 'Heron123', role: 'ADM' },
-        { username: 'Roger', password: 'Roger123', role: 'ADM' },
-      ];
-      for (const user of testUsers) {
-        const created = await this.authService.ensureUserIfMissing(user);
-        if (created) {
-          this.logger.info(`Usuário de teste criado: ${created.username}`);
-        }
+      const retiredQa = await this.authService.retireLegacyQaAccounts();
+      if (retiredQa.length > 0) {
+        this.logger.warn(`Contas de QA aposentadas: ${retiredQa.join(', ')}`);
+      }
+
+      const rotated = await this.authService.rotateRetiredBootstrapAdmins({
+        replacementPassword: configuredPassword,
+        onInitialAdminPassword: async (admin) => {
+          this.logger.warn(
+            `Senha do ADM "${admin.username}" rotacionada, mostrada uma única vez fora do log.`,
+          );
+          await config.auth.onInitialAdminPassword(admin);
+        },
+      });
+      if (rotated.length > 0) {
+        this.logger.warn(`Senha bootstrap aposentada rotacionada: ${rotated.join(', ')}`);
       }
     }
 

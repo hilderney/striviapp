@@ -499,6 +499,15 @@ class MysqlPersistenceAdapter extends PersistenceAdapter {
     );
     return result.affectedRows > 0;
   }
+
+  async revokeRefreshTokensForUser(userId) {
+    this._ensurePool();
+    const [result] = await this.pool.execute(
+      'UPDATE refresh_tokens SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL',
+      [nowIso(), userId],
+    );
+    return result.affectedRows;
+  }
 }
 
 module.exports = {

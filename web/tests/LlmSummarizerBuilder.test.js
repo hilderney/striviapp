@@ -194,3 +194,230 @@ describe('LlmSummarizerBuilder — senha do ADM inicial', () => {
     }
   });
 });
+
+describe('LlmSummarizerBuilder — credenciais aposentadas', () => {
+  const { hashPassword } = require('../src/modules/authService');
+  const {
+    RETIRED_BOOTSTRAP_PASSWORD,
+    RETIRED_QA_PASSWORDS,
+  } = require('../src/modules/retiredCredentials');
+  let logsDir;
+  let dataDir;
+  let previousPassword;
+  let previousUser;
+
+  beforeEach(async () => {
+    previousPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD;
+    previousUser = process.env.BOOTSTRAP_ADMIN_USER;
+    delete process.env.BOOTSTRAP_ADMIN_PASSWORD;
+    delete process.env.BOOTSTRAP_ADMIN_USER;
+    logsDir = await createTempDir('llm-builder-retired-logs-');
+    dataDir = await createTempDir('llm-builder-retired-data-');
+  });
+
+  afterEach(async () => {
+    if (previousPassword === undefined) {
+      delete process.env.BOOTSTRAP_ADMIN_PASSWORD;
+    } else {
+      process.env.BOOTSTRAP_ADMIN_PASSWORD = previousPassword;
+    }
+    if (previousUser === undefined) {
+      delete process.env.BOOTSTRAP_ADMIN_USER;
+    } else {
+      process.env.BOOTSTRAP_ADMIN_USER = previousUser;
+    }
+    await fs.rm(logsDir, { recursive: true, force: true });
+    await fs.rm(dataDir, { recursive: true, force: true });
+  });
+
+  async function withSqlite(dbPath, fn) {
+    const { createPersistenceAdapter } = require('../src/adapters/persistenceAdapter');
+    const persistence = createPersistenceAdapter('sqlite', { dbPath });
+    await persistence.init();
+    try {
+      return await fn(persistence);
+    } finally {
+      await persistence.close();
+    }
+  }
+
+  async function boot(dbName, auth) {
+    const shown = [];
+    const dbPath = `${dataDir}/${dbName}`;
+    const app = LlmSummarizerBuilder.create()
+      .fromPhase1Api(phase1Api)
+      .withLogs(logsDir)
+      .withPersistence('sqlite', { dbPath })
+      .withAuth(auth ?? { onInitialAdminPassword: async (admin) => shown.push(admin) })
+      .withoutServer()
+      .build();
+
+    await app.start();
+    const users = await app.persistence.listUsers();
+    await app.close();
+    return { shown, users, dbPath };
+  }
+
+  test('[F8-141] banco novo fica só com o ADM inicial', async () => {
+    const { users } = await boot('fresh.db');
+    expect(users.map((user) => user.username)).toEqual(['admin']);
+  });
+
+  test('[F8-142] conta QA com a senha antiga é desativada e as sessões são revogadas', async () => {
+    const dbPath = `${dataDir}/qa.db`;
+    const seeded = await withSqlite(dbPath, async (persistence) => {
+      await persistence.createUser({
+        username: 'admin',
+        passwordHash: 'scrypt:local:admin',
+        role: 'ADM',
+      });
+      const heron = await persistence.createUser({
+        username: 'Heron',
+        passwordHash: hashPassword(RETIRED_QA_PASSWORDS.Heron),
+        role: 'ADM',
+      });
+      await persistence.insertRefreshToken({
+        tokenHash: 'heron-session',
+        userId: heron.id,
+        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      });
+      return heron;
+    });
+
+    await boot('qa.db');
+
+    await withSqlite(dbPath, async (persistence) => {
+      const heron = await persistence.getUserByUsername('Heron');
+      const session = await persistence.getRefreshToken('heron-session');
+      expect(heron).toBeTruthy();
+      expect(heron.id).toBe(seeded.id);
+      expect(verifyPassword(RETIRED_QA_PASSWORDS.Heron, heron.password_hash)).toBe(false);
+      expect(verifyPassword('qualquer-senha', heron.password_hash)).toBe(false);
+      expect(session.revoked_at).toBeTruthy();
+    });
+  });
+
+  test('[F8-143] conta com o mesmo nome e outra senha permanece intacta', async () => {
+    const dbPath = `${dataDir}/legit.db`;
+    const originalHash = hashPassword('senha-legitima-heron');
+    await withSqlite(dbPath, async (persistence) => {
+      await persistence.createUser({
+        username: 'admin',
+        passwordHash: 'scrypt:local:admin',
+        role: 'ADM',
+      });
+      await persistence.createUser({
+        username: 'Heron',
+        passwordHash: originalHash,
+        role: 'ADM',
+      });
+    });
+
+    await boot('legit.db');
+
+    await withSqlite(dbPath, async (persistence) => {
+      const heron = await persistence.getUserByUsername('Heron');
+      expect(heron.password_hash).toBe(originalHash);
+    });
+  });
+
+  test('[F8-144] ADM que ainda aceita a senha bootstrap antiga recebe senha nova uma vez', async () => {
+    const dbPath = `${dataDir}/admin.db`;
+    await withSqlite(dbPath, async (persistence) => {
+      await persistence.createUser({
+        username: 'admin',
+        passwordHash: hashPassword(RETIRED_BOOTSTRAP_PASSWORD),
+        role: 'ADM',
+      });
+    });
+
+    const first = await boot('admin.db');
+    expect(first.shown).toEqual([{ username: 'admin', password: expect.any(String) }]);
+    expect(first.shown[0].password.length).toBeGreaterThanOrEqual(24);
+
+    await withSqlite(dbPath, async (persistence) => {
+      const admin = await persistence.getUserByUsername('admin');
+      expect(verifyPassword(RETIRED_BOOTSTRAP_PASSWORD, admin.password_hash)).toBe(false);
+      expect(verifyPassword(first.shown[0].password, admin.password_hash)).toBe(true);
+    });
+  });
+
+  test('[F8-145] ADM com outra senha não é rotacionado', async () => {
+    const dbPath = `${dataDir}/kept.db`;
+    const originalHash = hashPassword('senha-atual-do-admin');
+    await withSqlite(dbPath, async (persistence) => {
+      await persistence.createUser({
+        username: 'admin',
+        passwordHash: originalHash,
+        role: 'ADM',
+      });
+    });
+
+    const { shown } = await boot('kept.db');
+    expect(shown).toEqual([]);
+
+    await withSqlite(dbPath, async (persistence) => {
+      const admin = await persistence.getUserByUsername('admin');
+      expect(admin.password_hash).toBe(originalHash);
+    });
+  });
+
+  test('[F8-146] rotação usa BOOTSTRAP_ADMIN_PASSWORD quando definida', async () => {
+    process.env.BOOTSTRAP_ADMIN_PASSWORD = 'senha-definida-no-env';
+    const dbPath = `${dataDir}/env.db`;
+    await withSqlite(dbPath, async (persistence) => {
+      await persistence.createUser({
+        username: 'admin',
+        passwordHash: hashPassword(RETIRED_BOOTSTRAP_PASSWORD),
+        role: 'ADM',
+      });
+    });
+
+    const { shown } = await boot('env.db');
+    expect(shown).toEqual([]);
+
+    await withSqlite(dbPath, async (persistence) => {
+      const admin = await persistence.getUserByUsername('admin');
+      expect(verifyPassword('senha-definida-no-env', admin.password_hash)).toBe(true);
+    });
+  });
+
+  test('[F8-147] segundo boot não troca de novo a senha rotacionada', async () => {
+    const dbPath = `${dataDir}/once.db`;
+    await withSqlite(dbPath, async (persistence) => {
+      await persistence.createUser({
+        username: 'admin',
+        passwordHash: hashPassword(RETIRED_BOOTSTRAP_PASSWORD),
+        role: 'ADM',
+      });
+    });
+
+    const first = await boot('once.db');
+    const second = await boot('once.db');
+    expect(first.shown).toHaveLength(1);
+    expect(second.shown).toEqual([]);
+
+    await withSqlite(dbPath, async (persistence) => {
+      const admin = await persistence.getUserByUsername('admin');
+      expect(verifyPassword(first.shown[0].password, admin.password_hash)).toBe(true);
+    });
+  });
+
+  test('[F8-148] a senha aposentada no .env é ignorada em banco novo e na rotação', async () => {
+    process.env.BOOTSTRAP_ADMIN_PASSWORD = RETIRED_BOOTSTRAP_PASSWORD;
+    await withSqlite(`${dataDir}/old-env.db`, (persistence) =>
+      persistence.createUser({
+        username: 'admin',
+        passwordHash: hashPassword(RETIRED_BOOTSTRAP_PASSWORD),
+        role: 'ADM',
+      }),
+    );
+
+    for (const dbName of ['new-env.db', 'old-env.db']) {
+      const { shown, users } = await boot(dbName);
+      expect(shown).toHaveLength(1);
+      expect(verifyPassword(shown[0].password, users[0].password_hash)).toBe(true);
+      expect(verifyPassword(RETIRED_BOOTSTRAP_PASSWORD, users[0].password_hash)).toBe(false);
+    }
+  });
+});

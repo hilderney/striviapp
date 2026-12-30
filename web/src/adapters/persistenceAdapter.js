@@ -78,6 +78,10 @@ class PersistenceAdapter {
   async revokeRefreshToken(_tokenHash) {
     throw new Error('PersistenceAdapter.revokeRefreshToken() must be implemented');
   }
+
+  async revokeRefreshTokensForUser(_userId) {
+    throw new Error('PersistenceAdapter.revokeRefreshTokensForUser() must be implemented');
+  }
 }
 
 function createPersistenceAdapter(type = 'sqlite', options = {}) {
