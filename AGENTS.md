@@ -2,11 +2,14 @@
 
 ## Tarefas e decisões (z-cockpit)
 
-Antes de editar qualquer arquivo deste projeto, consulte as tarefas e decisões no z-cockpit. Se a tarefa não existir, proponha uma. Não implemente sem tarefa aprovada.
+Antes de editar qualquer arquivo deste projeto, consulte as tarefas e decisões no z-cockpit. O pedido do Hil já é a aprovação: use a tarefa que existir ou crie uma (`"status": "aberta"`), execute e marque `feita`, por dentro ou por fora do cockpit.
 
+- **Uma tarefa por pedido.** Termine o que sobrar na mesma tarefa. Não abra tarefa nova para sobras nem para o Hil. O que só ele pode fazer (pagar, gravar, decidir, testar em aparelho) vai numa lista curta no fim do relatório.
+- **Ideia que o Hil não pediu:** cite no relatório. Só vira tarefa se ele quiser.
+- **Outro agente deve executar:** `POST /api/tasks/{id}/dispatch` com `{"agent": "...", "tier": "..."}`. A execução entra direto na fila.
 - **Ajuste pequeno não exige tarefa:** é o que não mexe em segurança, dados, funcionamento de serviços nem acessos. Exemplos: CSS, texto, arquivos de plano, testes e documentação auxiliar.
 - **Consultar (leitura):** `curl -s "http://127.0.0.1:9090/api/tasks?scope=projeto&project=striviapp"`, na máquina do servidor.
-- **Propor (escrita):** `POST /api/tasks` com `"status": "proposta"` e o token do seu agente em `/etc/z-cockpit/agent-tokens/` (cabeçalho `Authorization: Bearer`). O token nunca vai para repositório, prompt ou log.
+- **Escrever:** `POST /api/tasks` e `PATCH /api/tasks/{id}` com o token do seu agente em `/etc/z-cockpit/agent-tokens/` (cabeçalho `Authorization: Bearer`). O token nunca vai para repositório, prompt ou log.
 - Desenho completo e permissões: `.docs/cerebro.md` no z-cockpit.
 
 ## Sincronia com a main
